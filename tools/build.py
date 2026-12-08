@@ -341,10 +341,19 @@ def build_pdf():
     # layout: fit sections between header and footer
     M, COLS, GAP = 30, 3, 9.5
     CW = (W - 2 * M - GAP * (COLS - 1)) / COLS
-    rows = sum(-(-len(s['items']) // COLS) for s in menu['sections'])
+    # bands: one section per band, except that short one-row sections share a row when their items fit side by side
+    bands = []
+    for s in menu['sections']:
+        last = bands[-1] if bands else None
+        if (last and len(s['items']) <= COLS and all(len(x['items']) <= COLS for x, _ in last)
+                and sum(len(x['items']) for x, _ in last) + len(s['items']) <= COLS):
+            last.append((s, sum(len(x['items']) for x, _ in last)))
+        else:
+            bands.append([(s, 0)])
+    rows = sum(max(-(-len(x['items']) // COLS) for x, _ in b) for b in bands)
     top, bottom = H - HB - 3 - 16, FB + 10
     SH = 30                                   # section header height
-    avail = top - bottom - SH * len(menu['sections']) - 6 * (len(menu['sections']) - 1)
+    avail = top - bottom - SH * len(bands) - 6 * (len(bands) - 1)
     CH = min(66.0, (avail - (rows - 1) * 6.5) / rows)
     if CH < 54:
         errors.append(f'PDF: {rows} rows of items do not fit on one page; shorten the menu or add a page layout')
@@ -373,14 +382,19 @@ def build_pdf():
         return lines
 
     y = top
-    for si, s in enumerate(menu['sections']):
-        c.setFillColor(INK); c.setFont('M-ExtraBold', 15.5); c.drawString(M, y - 14, s['title'].upper())
-        tw = pdfmetrics.stringWidth(s['title'].upper(), 'M-ExtraBold', 15.5)
-        c.setFont('M-Medium', 8.2); c.setFillColor(MUTED); c.drawString(M + tw + 10, y - 14, s['subtitle'])
+    for band in bands:
+        for bi, (s, col0) in enumerate(band):
+            hx = M + col0 * (CW + GAP)
+            limit = (M + band[bi + 1][1] * (CW + GAP) - 12) if bi + 1 < len(band) else W - M
+            c.setFillColor(INK); c.setFont('M-ExtraBold', 15.5); c.drawString(hx, y - 14, s['title'].upper())
+            tw = pdfmetrics.stringWidth(s['title'].upper(), 'M-ExtraBold', 15.5)
+            if hx + tw + 10 + pdfmetrics.stringWidth(s['subtitle'], 'M-Medium', 8.2) <= limit:
+                c.setFont('M-Medium', 8.2); c.setFillColor(MUTED); c.drawString(hx + tw + 10, y - 14, s['subtitle'])
         c.setStrokeColor(GOLD); c.setLineWidth(1.5); c.line(M, y - 21, W - M, y - 21)
         y -= SH
-        for i, it in enumerate(s['items']):
-            col, row = i % COLS, i // COLS
+        for s, col0 in band:
+          for i, it in enumerate(s['items']):
+            col, row = (col0 + i) % COLS, (col0 + i) // COLS
             x = M + col * (CW + GAP)
             cy = y - row * (CH + RG) - CH
             c.setFillColor(WHITE); c.setStrokeColor(LINE); c.setLineWidth(0.8)
@@ -407,7 +421,7 @@ def build_pdf():
             c.setFillColor(MUTED); c.setFont('M-Regular', fs)
             for li, ln in enumerate(lines):
                 c.drawString(tx, cy + CH - 45 - li * lead, ln)
-        y -= -(-len(s['items']) // COLS) * (CH + RG) - RG + 6
+        y -= max(-(-len(x['items']) // COLS) for x, _ in band) * (CH + RG) - RG + 6
     c.showPage(); c.save()
     return buf.getvalue()
 
