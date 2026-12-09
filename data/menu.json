@@ -29,7 +29,8 @@
         { "id": 24, "name": "Kubdari", "price": 12, "photo": "menu/10.jpg", "description": "A Svan specialty, bread filled with spiced chopped meat, onion and herbs." },
         { "id": 25, "name": "Lily", "price": 3.50, "photo": "menu/15.jpg", "description": "Flaky puff pastry cup filled with chicken and melted cheese, topped with sesame." },
         { "id": 26, "name": "Potato Pirozhki", "price": 4, "photo": "menu/16.jpg", "description": "Golden fried pies filled with soft, seasoned mashed potato.", "added": "2026-10-22" },
-        { "id": 27, "name": "Mushroom Pie", "price": 8, "photo": "menu/17.jpg", "description": "Golden baked pie filled with seasoned mushrooms.", "added": "2026-12-08" }
+        { "id": 27, "name": "Mushroom Pie", "price": 8, "photo": "menu/17.jpg", "description": "Golden baked pie filled with seasoned mushrooms.", "added": "2026-12-08" },
+        { "id": 28, "name": "Ponchiki", "price": 4, "photo": "menu/18.jpg", "description": "Soft, golden fried dough buns, made fresh.", "added": "2026-12-08" }
       ]
     },
     {
